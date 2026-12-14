@@ -149,7 +149,8 @@ const quiz = [
 ] as const;
 
 const SLIDE_MS = 6000;
-const OPINION_MS = 3500;
+/** How fast the opinions glide, in pixels per millisecond (about 40 px a second). */
+const OPINION_SPEED = 0.04;
 /** After the visitor touches a carousel, autoplay waits this long before resuming. */
 const RESUME_MS = 8000;
 
@@ -242,21 +243,6 @@ export default function LandingPage() {
     return () => events.forEach((e) => window.removeEventListener(e, startOnInteraction));
   }, []);
 
-  // Keep the opinion dots in step with the scrollable rail.
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const figs = Array.from(rail.children);
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setOpinion(figs.indexOf(entry.target));
-        }),
-      { root: rail, threshold: 0.6 },
-    );
-    figs.forEach((f) => observer.observe(f));
-    return () => observer.disconnect();
-  }, []);
 
   const toggleMute = () => {
     const audio = audioRef.current;
@@ -266,36 +252,67 @@ export default function LandingPage() {
     setMuted(audio.muted);
   };
 
-  // Scroll only the rail sideways (scrollIntoView would also move the page).
-  const scrollRailTo = (i: number) => {
-    const rail = railRef.current;
-    const n = opinions.length;
-    const next = (i + n) % n;
-    const fig = rail?.children[next] as HTMLElement | undefined;
-    if (!rail || !fig) return;
-    const left = fig.offsetLeft - (rail.clientWidth - fig.clientWidth) / 2;
-    rail.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-    setOpinion(next);
-  };
-
-  // Opinions advance one by one on their own; a click, touch or hover pauses them for a while.
-  const opinionRef = useRef(0);
-  opinionRef.current = opinion;
+  // Opinions glide on their own, without stopping. The list is rendered twice so the loop
+  // never runs out: once the first copy has scrolled past, the rail jumps back by one copy,
+  // which looks identical. Hovering with a mouse holds it; a touch or an arrow pauses it briefly.
   const pausedUntil = useRef(0);
-  const pauseOpinions = () => {
-    pausedUntil.current = Date.now() + RESUME_MS;
+  const hovering = useRef(false);
+  const pauseOpinions = (ms = RESUME_MS) => {
+    pausedUntil.current = Date.now() + ms;
+  };
+  const railGeometry = () => {
+    const rail = railRef.current;
+    const first = rail?.children[0] as HTMLElement | undefined;
+    const copy = rail?.children[opinions.length] as HTMLElement | undefined;
+    if (!rail || !first || !copy) return null;
+    const loop = copy.offsetLeft - first.offsetLeft;
+    return { rail, first, loop, step: loop / opinions.length };
   };
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== "visible" || Date.now() < pausedUntil.current) return;
-      scrollRailTo(opinionRef.current + 1);
-    }, OPINION_MS);
-    return () => window.clearInterval(timer);
+    let raf = 0;
+    let last = performance.now();
+    let pos = railRef.current?.scrollLeft ?? 0;
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const g = railGeometry();
+      if (g) {
+        const { rail, first, loop, step } = g;
+        const moving =
+          !hovering.current &&
+          Date.now() >= pausedUntil.current &&
+          document.visibilityState === "visible";
+        if (Math.abs(rail.scrollLeft - pos) > 2 || !moving) pos = rail.scrollLeft;
+        if (moving) {
+          pos += dt * OPINION_SPEED;
+          if (pos >= loop) pos -= loop;
+          rail.scrollLeft = pos;
+        }
+        const center = rail.scrollLeft + rail.clientWidth / 2 - first.offsetLeft - first.offsetWidth / 2;
+        const n = opinions.length;
+        const i = ((Math.round(center / step) % n) + n) % n;
+        setOpinion((o) => (o === i ? o : i));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, []);
 
+  const stepOpinion = (dir: number) => {
+    const g = railGeometry();
+    if (!g) return;
+    pauseOpinions(2500);
+    if (dir < 0 && g.rail.scrollLeft < g.step) g.rail.scrollLeft += g.loop;
+    g.rail.scrollBy({ left: dir * g.step, behavior: "smooth" });
+  };
   const goOpinion = (i: number) => {
-    pauseOpinions();
-    scrollRailTo(i);
+    const g = railGeometry();
+    if (!g) return;
+    pauseOpinions(2500);
+    let left = g.first.offsetLeft + i * g.step - (g.rail.clientWidth - g.first.offsetWidth) / 2;
+    if (left < 0) left += g.loop;
+    g.rail.scrollTo({ left, behavior: "smooth" });
   };
 
   // A hero button points at one product: highlight its card for a moment.
@@ -769,29 +786,38 @@ export default function LandingPage() {
             className="rail"
             ref={railRef}
             tabIndex={0}
-            onPointerDown={pauseOpinions}
-            onPointerEnter={pauseOpinions}
-            onWheel={pauseOpinions}
-            onTouchStart={pauseOpinions}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") hovering.current = true;
+            }}
+            onPointerLeave={() => {
+              hovering.current = false;
+            }}
+            onPointerDown={() => pauseOpinions()}
+            onWheel={() => pauseOpinions()}
+            onTouchStart={() => pauseOpinions(4000)}
             onKeyDown={(e) => {
               if (e.key === "ArrowRight") {
                 e.preventDefault();
-                goOpinion(opinion + 1);
+                stepOpinion(1);
               }
               if (e.key === "ArrowLeft") {
                 e.preventDefault();
-                goOpinion(opinion - 1);
+                stepOpinion(-1);
               }
             }}
           >
-            {opinions.map((src, i) => (
-              <figure key={src}>
-                <img src={src} alt={`Opinión de cliente ${i + 1}`} loading="lazy" />
+            {[...opinions, ...opinions].map((src, i) => (
+              <figure key={i} aria-hidden={i >= opinions.length}>
+                <img
+                  src={src}
+                  alt={i < opinions.length ? `Opinión de cliente ${i + 1}` : ""}
+                  loading="lazy"
+                />
               </figure>
             ))}
           </div>
           <div className="ctrl">
-            <button className="ar" aria-label="Opinión anterior" onClick={() => goOpinion(opinion - 1)}>
+            <button className="ar" aria-label="Opinión anterior" onClick={() => stepOpinion(-1)}>
               ←
             </button>
             <div className="cdots">
@@ -804,7 +830,7 @@ export default function LandingPage() {
                 />
               ))}
             </div>
-            <button className="ar" aria-label="Opinión siguiente" onClick={() => goOpinion(opinion + 1)}>
+            <button className="ar" aria-label="Opinión siguiente" onClick={() => stepOpinion(1)}>
               →
             </button>
           </div>

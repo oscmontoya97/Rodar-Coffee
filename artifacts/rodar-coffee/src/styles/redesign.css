@@ -148,9 +148,9 @@ dd{margin:2px 0 0;font-weight:600;font-size:15px}
 .clients{background:linear-gradient(rgba(53,75,59,0.78),rgba(53,75,59,0.9)),var(--bg-photo) center/cover no-repeat var(--primary);color:var(--white)}
 .clients .head{text-align:center;margin-bottom:44px}.clients h2{color:var(--white)}
 .clients .lead{color:#cdd5c7;margin:14px auto 0}
-.rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(16px,calc((100vw - 1240px)/2 + 40px)) 24px;scrollbar-width:none;align-items:center}
+.rail{display:flex;gap:20px;overflow-x:auto;padding:10px 0 24px;scrollbar-width:none;align-items:center}
 .rail::-webkit-scrollbar{display:none}
-.rail figure{flex:0 0 auto;width:min(340px,78vw);margin:0;scroll-snap-align:center;border-radius:20px;overflow:hidden;background:#2b3d30;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+.rail figure{flex:0 0 auto;width:min(340px,78vw);margin:0;border-radius:20px;overflow:hidden;background:#2b3d30;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
 .rail img{width:100%;height:auto}
 .ctrl{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:20px}
 .ctrl button.ar{width:48px;height:48px;border-radius:50%;border:1px solid var(--accent);background:transparent;color:var(--white);cursor:pointer;font-size:20px}
@@ -330,12 +330,13 @@ footer p,.cinfo p,.qstep{text-align:start;text-align-last:auto}.cinfo p{text-ali
 @media(max-width:980px){
  .rc .sstory{height:290svh}
  .rc .sstory .stage{align-items:stretch}
- .rc .sgrid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding-top:28px;padding-bottom:84px;padding-right:56px}
+ .rc .sgrid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding-top:20px;padding-bottom:76px;padding-right:clamp(16px,4vw,40px)}
  .rc .stitle h2{font-size:clamp(38px,11vw,64px)}
  .rc .stitle h2 span{display:inline-block;margin-right:.22em}
  .rc .stitle h2 span:nth-child(2){padding-left:0}
- .rc .sart{min-height:0;display:flex;justify-content:center}
- .rc .sart svg{max-height:100%;width:auto;max-width:100%}
+ .rc .sart{min-height:120px;align-self:stretch;position:relative;overflow:hidden;animation:none}
+ .rc .sart svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+ .rc .sdots{display:none}
  .rc .scopy{align-self:end;padding-bottom:0}
  .rc .schap{justify-self:start;max-width:none}
  .rc .schap p{font-size:15px;margin-bottom:14px}
