@@ -294,7 +294,7 @@ footer p,.cinfo p,.qstep{text-align:start;text-align-last:auto}.cinfo p{text-ali
 @keyframes rise{0%{stroke-dashoffset:0;opacity:0}30%{opacity:.9}100%{stroke-dashoffset:-60;opacity:0;transform:translateY(-18px)}}
 @keyframes bob{50%{transform:translateY(6px)}}
 @keyframes numin{from{opacity:0;transform:translateY(40%)}}
-.rc .sstory{padding:0;height:520svh;position:relative;background:linear-gradient(180deg,var(--bg),#fff 40%,var(--bg))}
+.rc .sstory{padding:0;height:300svh;position:relative;background:linear-gradient(180deg,var(--bg),#fff 40%,var(--bg))}
 .rc .sstory .stage{position:sticky;top:65px;height:calc(100svh - 65px);overflow:hidden;display:flex;align-items:center}
 .rc .sbar{position:absolute;left:0;top:0;height:3px;background:var(--primary);z-index:2}
 .rc .sgrid{width:100%;max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px);display:grid;grid-template-columns:1fr minmax(260px,420px) 1fr;align-items:center;gap:clamp(16px,3vw,48px);padding-right:clamp(64px,7vw,96px)}
@@ -322,10 +322,13 @@ footer p,.cinfo p,.qstep{text-align:start;text-align-last:auto}.cinfo p{text-ali
 .rc .sdots button i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:background .3s,height .3s}
 .rc .sdots button.on i{background:var(--primary);height:22px;border-radius:6px}
 .rc .sdots button.on span,.rc .sdots button:hover span{opacity:1;transform:none;color:var(--primary)}
+.rc .sskip{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.85);color:var(--ink);font:600 13px/1 var(--body);cursor:pointer;transition:background .2s,color .2s}
+.rc .sskip:hover{background:var(--primary);color:var(--white);border-color:var(--primary)}
+.rc .sskip svg{width:16px;height:16px}
 .rc .shint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font:600 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 .rc .shint i{width:1px;height:28px;background:var(--mute);animation:cue 1.6s infinite}
 @media(max-width:980px){
- .rc .sstory{height:480svh}
+ .rc .sstory{height:290svh}
  .rc .sstory .stage{align-items:stretch}
  .rc .sgrid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding-top:28px;padding-bottom:84px;padding-right:56px}
  .rc .stitle h2{font-size:clamp(38px,11vw,64px)}

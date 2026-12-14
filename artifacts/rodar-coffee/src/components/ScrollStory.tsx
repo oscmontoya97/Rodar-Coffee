@@ -7,7 +7,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowDown, ArrowRight, MessageCircle } from "lucide-react";
 
 type Chapter = {
   title: string[];
@@ -81,6 +81,14 @@ export default function ScrollStory({ whatsappHref }: { whatsappHref: string }) 
     window.scrollTo({ top: top + (room * (i + 0.5)) / n, behavior: "smooth" });
   };
 
+  // Lets a visitor in a hurry jump straight past the story.
+  const skip = () => {
+    const el = ref.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY + el.offsetHeight;
+    window.scrollTo({ top: top - 64, behavior: "smooth" });
+  };
+
   const bar = useTransform(p, [0, 1], ["0%", "100%"]);
 
   return (
@@ -133,10 +141,10 @@ export default function ScrollStory({ whatsappHref }: { whatsappHref: string }) 
           ))}
         </nav>
 
-        <div className="shint" aria-hidden>
-          Desliza
-          <i />
-        </div>
+        <button className="sskip" onClick={skip}>
+          Saltar historia
+          <ArrowDown />
+        </button>
       </div>
     </section>
   );

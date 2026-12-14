@@ -33,6 +33,7 @@ import fondoEspresso from "@assets/fondo_1.jpg";
 import fondoChemex from "@assets/fondo_2.jpg";
 import fondoPrensa from "@assets/fondo_3.jpg";
 import fondoMoka from "@assets/fondo_4.jpg";
+import fondoCafetal from "@assets/cafetal_aereo.jpg";
 
 import ScrollStory from "@/components/ScrollStory";
 import "@/styles/redesign.css";
@@ -268,7 +269,7 @@ export default function LandingPage() {
 
   const heroSlides = [
     {
-      bg: fondoMoka,
+      bg: fondoCafetal,
       pack: productoImg,
       packAlt: "Café Clásico de Don Benjamín",
       tab: "Historias que ruedan",
