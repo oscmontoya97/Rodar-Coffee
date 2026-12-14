@@ -36,7 +36,7 @@ import opinion6 from "@assets/opinion_6.png";
 import opinion7 from "@assets/opinion_7.png";
 import fondoPrensa from "@assets/fondo_3.jpg";
 import fondoCerezas from "@assets/cerezas.jpg";
-import fondoSacos from "@assets/sacos_tostado.jpg";
+import fondoTractor from "@assets/cafetal_tractor.jpg";
 import fondoCafetal from "@assets/cafetal_aereo.jpg";
 
 import ScrollStory from "@/components/ScrollStory";
@@ -404,7 +404,7 @@ export default function LandingPage() {
       ),
     },
     {
-      bg: fondoSacos,
+      bg: fondoTractor,
       tab: "Don Benjamín",
       content: (
         <>
@@ -856,7 +856,7 @@ export default function LandingPage() {
                   d: "Seleccionamos los mejores granos en su punto exacto de madurez.",
                 },
                 {
-                  img: fondoSacos,
+                  img: fondoTractor,
                   icon: <Flame />,
                   t: "Tostión",
                   d: "Tostamos en pequeños lotes para preservar cada nota del origen.",
@@ -882,7 +882,7 @@ export default function LandingPage() {
         <section
           className="quiz"
           id="quiz"
-          style={{ ["--bg-photo" as string]: `url(${fondoSacos})` }}
+          style={{ ["--bg-photo" as string]: `url(${fondoTractor})` }}
         >
           <div className="wrap">
             <Reveal>
