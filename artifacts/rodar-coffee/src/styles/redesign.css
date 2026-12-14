@@ -267,7 +267,7 @@ footer p,.cinfo p,.qstep{text-align:start;text-align-last:auto}.cinfo p{text-ali
 .mbtns .btn{justify-content:center;min-height:52px}
 @media(min-width:1241px){.mpanel{display:none}}
 @media(max-width:1240px){
- .mute{top:16px;bottom:auto;right:140px;box-shadow:none;z-index:61}
+ .mute{top:16px;bottom:auto;right:calc(clamp(16px,4vw,40px) + 122px);box-shadow:none;z-index:61}
  header.sc + .mute{top:10px}
 }
 @media(max-width:820px){
@@ -414,3 +414,6 @@ footer p,.cinfo p,.qstep{text-align:start;text-align-last:auto}.cinfo p{text-ali
 .rc .cfoot .btn{width:100%;justify-content:center}
 .rc .cempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--soft);padding:24px}
 .rc .cempty svg{width:40px;height:40px;color:var(--accent)}
+
+@media(max-width:420px){.rc header .brand{font-size:17px;gap:8px}}
+@media(max-width:370px){.rc header .brand{font-size:0;gap:0}}
