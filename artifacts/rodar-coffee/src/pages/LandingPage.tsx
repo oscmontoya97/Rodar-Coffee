@@ -34,7 +34,6 @@ import opinion4 from "@assets/opinion_4.png";
 import opinion5 from "@assets/opinion_5.png";
 import opinion6 from "@assets/opinion_6.png";
 import opinion7 from "@assets/opinion_7.png";
-import fondoEspresso from "@assets/fondo_1.jpg";
 import fondoPrensa from "@assets/fondo_3.jpg";
 import fondoCerezas from "@assets/cerezas.jpg";
 import fondoSacos from "@assets/sacos_tostado.jpg";
@@ -388,7 +387,7 @@ export default function LandingPage() {
       ),
     },
     {
-      bg: fondoEspresso,
+      bg: fondoSacos,
       tab: "Don Benjamín",
       content: (
         <>
@@ -951,7 +950,7 @@ export default function LandingPage() {
         <section
           className="contact"
           id="contact"
-          style={{ ["--bg-photo" as string]: `url(${fondoEspresso})` }}
+          style={{ ["--bg-photo" as string]: `url(${fondoCafetal})` }}
         >
           <div className="wrap">
             <Reveal>
@@ -993,7 +992,7 @@ export default function LandingPage() {
           <p>
             © {new Date().getFullYear()} Rodar Coffee. De Antioquia para el mundo.
             <small>
-              Fotos de fondo de cafeteras: Kevin Schmid e Izzy Rivi en
+              Foto de la prensa francesa: Izzy Rivi en
               Unsplash.
             </small>
           </p>
