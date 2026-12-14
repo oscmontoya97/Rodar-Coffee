@@ -58,7 +58,7 @@ nav a:hover{color:var(--ink)}
 .hs .bgi{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.12);transition:transform 7s ease-out}
 .hs.on .bgi{transform:scale(1)}
 .hs::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(32,37,33,.82) 0%,rgba(53,75,59,.55) 55%,rgba(53,75,59,.2) 100%)}
-.hs .wrap{position:relative;z-index:2;height:100%;padding-top:32px;padding-bottom:120px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.hs .wrap{position:relative;z-index:2;height:100%;padding-top:32px;padding-bottom:120px;display:grid;grid-template-columns:minmax(0,760px);gap:40px;align-items:center}
 .hs .txt>*{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s}
 .hs.on .txt>*{opacity:1;transform:none}
 .hs.on .txt>*:nth-child(2){transition-delay:.15s}.hs.on .txt>*:nth-child(3){transition-delay:.3s}.hs.on .txt>*:nth-child(4){transition-delay:.45s}

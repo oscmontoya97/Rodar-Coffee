@@ -362,8 +362,6 @@ export default function LandingPage() {
   const heroSlides = [
     {
       bg: fondoCafetal,
-      pack: empaqueBenjamin,
-      packAlt: "Café Clásico de Don Benjamín",
       tab: "Historias que ruedan",
       content: (
         <>
@@ -391,8 +389,6 @@ export default function LandingPage() {
     },
     {
       bg: fondoEspresso,
-      pack: empaqueBenjamin,
-      packAlt: "Café Clásico de Don Benjamín",
       tab: "Don Benjamín",
       content: (
         <>
@@ -417,8 +413,6 @@ export default function LandingPage() {
     },
     {
       bg: fondoCerezas,
-      pack: empaqueChiroso,
-      packAlt: "Café Chiroso de Don Nelson",
       tab: "Don Nelson",
       content: (
         <>
@@ -591,9 +585,6 @@ export default function LandingPage() {
               <div className="bgi" style={{ backgroundImage: `url(${s.bg})` }} />
               <div className="wrap">
                 <div className="txt">{s.content}</div>
-                <div className="pack">
-                  <img src={s.pack} alt={s.packAlt} />
-                </div>
               </div>
             </div>
           ))}
