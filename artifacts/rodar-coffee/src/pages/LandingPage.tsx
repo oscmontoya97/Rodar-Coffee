@@ -34,6 +34,7 @@ import fondoChemex from "@assets/fondo_2.jpg";
 import fondoPrensa from "@assets/fondo_3.jpg";
 import fondoMoka from "@assets/fondo_4.jpg";
 
+import ScrollStory from "@/components/ScrollStory";
 import "@/styles/redesign.css";
 
 const whatsappHref = `https://wa.me/573178874905?text=${encodeURIComponent(
@@ -446,23 +447,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="intro" id="intro">
-          <div className="wrap">
-            <Reveal>
-              <p className="big">
-                Café artesanal colombiano, cultivado con <b>paciencia y tradición</b> en las
-                montañas de Antioquia.
-              </p>
-            </Reveal>
-            <Reveal delay={0.12}>
-              <div className="tags">
-                <span>Caicedo, Antioquia</span>
-                <span>Finca La Peña</span>
-                <span>Vereda El Encanto</span>
-              </div>
-            </Reveal>
-          </div>
-        </section>
+        <ScrollStory whatsappHref={whatsappHref} />
 
         <section className="story" id="story">
           <div className="wrap">
