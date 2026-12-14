@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Rodar Coffee"
+version = "1.0.0"
+id = "artifacts/rodar-coffee"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22291
+
+[services.development]
+run = "pnpm --filter @workspace/rodar-coffee run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/rodar-coffee", "run", "build" ]
+publicDir = "artifacts/rodar-coffee/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22291"
+BASE_PATH = "/"
