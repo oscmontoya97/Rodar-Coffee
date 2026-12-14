@@ -7,8 +7,13 @@ import {
   Flame,
   Instagram,
   Mail,
+  Check,
   Menu,
   MessageCircle,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
   Sprout,
   Volume2,
   VolumeX,
@@ -17,11 +22,11 @@ import {
 
 import songSrc from "@assets/song_1.wmv.mp3";
 import logoImg from "@assets/logo-rodar-negro.png";
-import productoImg from "@assets/producto_1775060423210.jpeg";
+import empaqueBenjamin from "@assets/empaque_benjamin.jpg";
+import empaqueChiroso from "@assets/empaque_chiroso.jpg";
 import caficultorImg from "@assets/caficultor_1775060423209.jpeg";
 import procesoImg from "@assets/proceso_1775060423206.jpeg";
 import ilustracionImg from "@assets/ilustracion_acuarela_1775060423210.jpeg";
-import chirosoImg from "@assets/chiroso.png";
 import opinion1 from "@assets/opinion_1.png";
 import opinion2 from "@assets/opinion_2.png";
 import opinion3 from "@assets/opinion_3.png";
@@ -30,9 +35,9 @@ import opinion5 from "@assets/opinion_5.png";
 import opinion6 from "@assets/opinion_6.png";
 import opinion7 from "@assets/opinion_7.png";
 import fondoEspresso from "@assets/fondo_1.jpg";
-import fondoChemex from "@assets/fondo_2.jpg";
 import fondoPrensa from "@assets/fondo_3.jpg";
-import fondoMoka from "@assets/fondo_4.jpg";
+import fondoCerezas from "@assets/cerezas.jpg";
+import fondoSacos from "@assets/sacos_tostado.jpg";
 import fondoCafetal from "@assets/cafetal_aereo.jpg";
 
 import ScrollStory from "@/components/ScrollStory";
@@ -66,7 +71,7 @@ const products = [
   {
     title: "Café Clásico de Don Benjamín",
     tab: "Clásico de Don Benjamín",
-    img: productoImg,
+    img: empaqueBenjamin,
     href: whatsappHrefBenjamin,
     specs: [
       ["Origen", "Caicedo, Antioquia"],
@@ -77,11 +82,12 @@ const products = [
       ["Contenido", "250 g / 340 g"],
     ],
     notes: ["Chocolate", "Cítrico", "Panela"],
+    prices: { 250: 30000, 340: 40000 },
   },
   {
     title: "Café Chiroso de Don Nelson",
     tab: "Chiroso de Don Nelson",
-    img: chirosoImg,
+    img: empaqueChiroso,
     href: whatsappHrefNelson,
     specs: [
       ["Región", "Caicedo, Antioquia"],
@@ -92,8 +98,37 @@ const products = [
       ["Contenido", "250 g /340 g"],
     ],
     notes: ["Limoncillo", "Guarapo", "Naranja"],
+    prices: { 250: 40000, 340: 54000 },
   },
 ];
+
+const SIZES = [250, 340] as const;
+type Size = (typeof SIZES)[number];
+/** Cart lines keyed by "<product index>-<grams>", holding the quantity. */
+type Cart = Record<string, number>;
+const CART_KEY = "rodar-cart";
+
+const cop = new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0,
+});
+
+function loadCart(): Cart {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CART_KEY) ?? "{}");
+    const cart: Cart = {};
+    for (const [k, v] of Object.entries(raw)) {
+      const [pi, g] = k.split("-").map(Number);
+      if (products[pi] && (SIZES as readonly number[]).includes(g) && Number(v) > 0) {
+        cart[k] = Math.min(99, Math.floor(Number(v)));
+      }
+    }
+    return cart;
+  } catch {
+    return {};
+  }
+}
 
 const opinions = [opinion1, opinion2, opinion3, opinion4, opinion5, opinion6, opinion7];
 
@@ -147,7 +182,11 @@ export default function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [slide, setSlide] = useState(0);
-  const [product, setProduct] = useState(0);
+  const [product, setProduct] = useState(-1);
+  const [picks, setPicks] = useState(() => products.map(() => ({ size: 250 as Size, qty: 1 })));
+  const [cart, setCart] = useState<Cart>(loadCart);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [added, setAdded] = useState(-1);
   const [opinion, setOpinion] = useState(0);
   const [step, setStep] = useState(0);
   const [score, setScore] = useState(0);
@@ -260,7 +299,60 @@ export default function LandingPage() {
     scrollRailTo(i);
   };
 
-  const showProduct = (i: number) => setProduct(i);
+  // A hero button points at one product: highlight its card for a moment.
+  const showProduct = (i: number) => {
+    setProduct(i);
+    window.setTimeout(() => setProduct(-1), 2200);
+  };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    } catch {
+      /* private mode: the cart just won't survive a reload */
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    if (!cartOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setCartOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cartOpen]);
+
+  const setPick = (i: number, change: Partial<{ size: Size; qty: number }>) =>
+    setPicks((ps) => ps.map((p, k) => (k === i ? { ...p, ...change } : p)));
+
+  const addToCart = (i: number) => {
+    const { size, qty } = picks[i];
+    const key = `${i}-${size}`;
+    setCart((c) => ({ ...c, [key]: Math.min(99, (c[key] ?? 0) + qty) }));
+    setPick(i, { qty: 1 });
+    setAdded(i);
+    window.setTimeout(() => setAdded((a) => (a === i ? -1 : a)), 1600);
+  };
+
+  const setLine = (key: string, qty: number) =>
+    setCart((c) => {
+      const next = { ...c };
+      if (qty <= 0) delete next[key];
+      else next[key] = Math.min(99, qty);
+      return next;
+    });
+
+  const lines = Object.entries(cart).map(([key, qty]) => {
+    const [pi, g] = key.split("-").map(Number);
+    const p = products[pi];
+    const price = p.prices[g as Size];
+    return { key, qty, p, g, price, sub: price * qty };
+  });
+  const cartCount = lines.reduce((n, l) => n + l.qty, 0);
+  const cartTotal = lines.reduce((n, l) => n + l.sub, 0);
+  const orderHref = `https://wa.me/573178874905?text=${encodeURIComponent(
+    `¡Hola! Quiero hacer este pedido de Rodar Coffee:\n\n${lines
+      .map((l) => `• ${l.qty} x ${l.p.title} (${l.g} g): ${cop.format(l.sub)}`)
+      .join("\n")}\n\nTotal: ${cop.format(cartTotal)}\n\n¿Me confirman disponibilidad y el costo del envío? ¡Gracias!`,
+  )}`;
   const pick = (v: number) => {
     setScore((s) => s + v);
     setStep((s) => s + 1);
@@ -270,7 +362,7 @@ export default function LandingPage() {
   const heroSlides = [
     {
       bg: fondoCafetal,
-      pack: productoImg,
+      pack: empaqueBenjamin,
       packAlt: "Café Clásico de Don Benjamín",
       tab: "Historias que ruedan",
       content: (
@@ -299,7 +391,7 @@ export default function LandingPage() {
     },
     {
       bg: fondoEspresso,
-      pack: productoImg,
+      pack: empaqueBenjamin,
       packAlt: "Café Clásico de Don Benjamín",
       tab: "Don Benjamín",
       content: (
@@ -324,8 +416,8 @@ export default function LandingPage() {
       ),
     },
     {
-      bg: fondoChemex,
-      pack: chirosoImg,
+      bg: fondoCerezas,
+      pack: empaqueChiroso,
       packAlt: "Café Chiroso de Don Nelson",
       tab: "Don Nelson",
       content: (
@@ -379,6 +471,14 @@ export default function LandingPage() {
             </a>
           </div>
           <button
+            className="cartb"
+            aria-label={`Ver carrito (${cartCount} ${cartCount === 1 ? "producto" : "productos"})`}
+            onClick={() => setCartOpen(true)}
+          >
+            <ShoppingBag />
+            {cartCount > 0 && <span key={cartCount}>{cartCount}</span>}
+          </button>
+          <button
             className="menu"
             aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={menuOpen}
@@ -412,6 +512,75 @@ export default function LandingPage() {
               Pedir mi café ya!
             </a>
           </div>
+        </div>
+      )}
+
+      {cartOpen && (
+        <div className="cart" role="dialog" aria-modal="true" aria-label="Tu carrito">
+          <div className="cshade" onClick={() => setCartOpen(false)} />
+          <aside>
+            <div className="ctop">
+              <h3>Tu carrito</h3>
+              <button aria-label="Cerrar carrito" onClick={() => setCartOpen(false)}>
+                <X />
+              </button>
+            </div>
+            {lines.length === 0 ? (
+              <div className="cempty">
+                <ShoppingBag />
+                <p>Tu carrito está vacío.</p>
+                <a className="btn" href="#product" onClick={() => setCartOpen(false)}>
+                  Ver nuestros cafés
+                </a>
+              </div>
+            ) : (
+              <>
+                <ul>
+                  {lines.map((l) => (
+                    <li key={l.key}>
+                      <img src={l.p.img} alt="" />
+                      <div>
+                        <b>{l.p.title}</b>
+                        <span>
+                          {l.g} g · {cop.format(l.price)} c/u
+                        </span>
+                        <div className="qty sm">
+                          <button aria-label="Quitar uno" onClick={() => setLine(l.key, l.qty - 1)}>
+                            <Minus />
+                          </button>
+                          <output>{l.qty}</output>
+                          <button
+                            aria-label="Agregar uno"
+                            disabled={l.qty >= 99}
+                            onClick={() => setLine(l.key, l.qty + 1)}
+                          >
+                            <Plus />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="cr">
+                        <b>{cop.format(l.sub)}</b>
+                        <button aria-label={`Eliminar ${l.p.title} ${l.g} g`} onClick={() => setLine(l.key, 0)}>
+                          <Trash2 />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="cfoot">
+                  <div className="ctotal">
+                    <span>Total</span>
+                    <b>{cop.format(cartTotal)}</b>
+                  </div>
+                  <p>El envío se confirma por WhatsApp según tu ciudad.</p>
+                  <a className="btn" href={orderHref} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle />
+                    Finalizar pedido por WhatsApp
+                  </a>
+                </div>
+              </>
+            )}
+          </aside>
         </div>
       )}
 
@@ -509,66 +678,98 @@ export default function LandingPage() {
         <section className="products" id="product">
           <div className="wrap">
             <Reveal className="head">
-              <h2>Cafe de Nuestros Caficultores 🇨🇴</h2>
-              <div className="ptabs" role="tablist">
-                {products.map((p, i) => (
-                  <button
-                    key={p.tab}
-                    role="tab"
-                    aria-selected={i === product}
-                    className={i === product ? "on" : ""}
-                    onClick={() => showProduct(i)}
-                  >
-                    {p.tab}
-                  </button>
-                ))}
-              </div>
+              <h2>Cafe de Nuestros Caficultores</h2>
+              <p className="lead">Elige la presentación y la cantidad, y arma tu pedido.</p>
             </Reveal>
-            <Reveal delay={0.12} className="show">
-              {products.map((p, i) => (
-                <article
-                  key={p.title}
-                  role="tabpanel"
-                  aria-hidden={i !== product}
-                  className={`card ${i === product ? "on" : i < product ? "out" : ""}`}
-                >
-                  <div className="ph">
-                    <img src={p.img} alt={p.title} />
-                    <span className="num">
-                      0{i + 1} / 0{products.length}
-                    </span>
-                  </div>
-                  <div className="bd">
-                    <h3>{p.title}</h3>
-                    <dl>
-                      {p.specs.map(([k, v]) => (
-                        <div key={k}>
-                          <dt>{k}</dt>
-                          <dd>{v}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <div className="notes">Notas de cata</div>
-                    <div className="chips">
-                      {p.notes.map((n) => (
-                        <span key={n}>{n}</span>
-                      ))}
+            <div className="pgrid">
+              {products.map((p, i) => {
+                const pick = picks[i];
+                return (
+                  <Reveal key={p.title} delay={i * 0.12} className={`pcard ${i === product ? "hl" : ""}`}>
+                    <div className="ph">
+                      <img src={p.img} alt={p.title} loading="lazy" />
+                      <span className="num">
+                        0{i + 1} / 0{products.length}
+                      </span>
                     </div>
-                    <a className="btn" href={p.href} target="_blank" rel="noopener noreferrer">
-                      <MessageCircle />
-                      Pedir por WhatsApp
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </Reveal>
+                    <div className="bd">
+                      <h3>{p.title}</h3>
+                      <dl>
+                        {p.specs.map(([k, v]) => (
+                          <div key={k}>
+                            <dt>{k}</dt>
+                            <dd>{v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <div className="notes">Notas de cata</div>
+                      <div className="chips">
+                        {p.notes.map((n) => (
+                          <span key={n}>{n}</span>
+                        ))}
+                      </div>
+
+                      <div className="buy">
+                        <div className="sizes" role="radiogroup" aria-label="Presentación">
+                          {SIZES.map((g) => (
+                            <button
+                              key={g}
+                              role="radio"
+                              aria-checked={pick.size === g}
+                              className={pick.size === g ? "on" : ""}
+                              onClick={() => setPick(i, { size: g })}
+                            >
+                              <b>{g} g</b>
+                              <span>{cop.format(p.prices[g])}</span>
+                            </button>
+                          ))}
+                        </div>
+                        <div className="row">
+                          <div className="qty" aria-label="Cantidad">
+                            <button
+                              aria-label="Quitar uno"
+                              disabled={pick.qty <= 1}
+                              onClick={() => setPick(i, { qty: Math.max(1, pick.qty - 1) })}
+                            >
+                              <Minus />
+                            </button>
+                            <output aria-live="polite">{pick.qty}</output>
+                            <button
+                              aria-label="Agregar uno"
+                              disabled={pick.qty >= 99}
+                              onClick={() => setPick(i, { qty: Math.min(99, pick.qty + 1) })}
+                            >
+                              <Plus />
+                            </button>
+                          </div>
+                          <button
+                            className={`btn add ${added === i ? "ok" : ""}`}
+                            onClick={() => addToCart(i)}
+                          >
+                            {added === i ? <Check /> : <ShoppingBag />}
+                            {added === i ? "Agregado" : "Agregar al carrito"}
+                          </button>
+                        </div>
+                        <div className="sum">
+                          Subtotal <b>{cop.format(p.prices[pick.size] * pick.qty)}</b>
+                        </div>
+                        <a className="wa" href={p.href} target="_blank" rel="noopener noreferrer">
+                          <MessageCircle />
+                          Preguntar por WhatsApp
+                        </a>
+                      </div>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
           </div>
         </section>
 
         <section
           className="clients"
           id="clientes"
-          style={{ ["--bg-photo" as string]: `url(${fondoChemex})` }}
+          style={{ ["--bg-photo" as string]: `url(${fondoCerezas})` }}
         >
           <Reveal className="wrap head">
             <h2>Lo que opinan nuestros clientes</h2>
@@ -639,13 +840,13 @@ export default function LandingPage() {
                   d: "Seleccionamos los mejores granos en su punto exacto de madurez.",
                 },
                 {
-                  img: fondoPrensa,
+                  img: fondoSacos,
                   icon: <Flame />,
                   t: "Tostión",
                   d: "Tostamos en pequeños lotes para preservar cada nota del origen.",
                 },
                 {
-                  img: fondoChemex,
+                  img: fondoPrensa,
                   icon: <Coffee />,
                   t: "Brew",
                   d: "El resultado: una taza excepcional que cuenta su historia en cada sorbo.",
@@ -665,7 +866,7 @@ export default function LandingPage() {
         <section
           className="quiz"
           id="quiz"
-          style={{ ["--bg-photo" as string]: `url(${fondoMoka})` }}
+          style={{ ["--bg-photo" as string]: `url(${fondoSacos})` }}
         >
           <div className="wrap">
             <Reveal>
@@ -801,7 +1002,7 @@ export default function LandingPage() {
           <p>
             © {new Date().getFullYear()} Rodar Coffee. De Antioquia para el mundo.
             <small>
-              Fotos de fondo: Kevin Schmid, Karl Fredrickson, Izzy Rivi y Kristaps Ungurs en
+              Fotos de fondo de cafeteras: Kevin Schmid e Izzy Rivi en
               Unsplash.
             </small>
           </p>
